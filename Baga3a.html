@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بجعة متحركة بالـ Canvas</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            /* خلفية زرقاء فاتحة للسماء/الماء */
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%);
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="swanCanvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('swanCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ضبط حجم الكانفاس ليكون ملء الشاشة
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let time = 0;
+
+    function drawSwan() {
+        // 1. تنظيف الشاشة ورسم الماء في كل فريم
+        ctx.fillStyle = "#B2EBF2"; // لون الماء
+        ctx.fillRect(0, canvas.height * 0.6, canvas.width, canvas.height * 0.4);
+        
+        ctx.fillStyle = "#87CEEB"; // لون السماء
+        ctx.fillRect(0, 0, canvas.width, canvas.height * 0.6);
+
+        ctx.save();
+        
+        // 2. تحديد مركز البجعة (في وسط الشاشة شوية لتحت)
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height * 0.7;
+        ctx.translate(centerX, centerY);
+
+        // 3. إضافة حركة بسيطة للبجعة (تطفو فوق الماء)
+        const bobbing = Math.sin(time * 2) * 5; // حركة عمودية خفيفة
+        ctx.translate(0, bobbing);
+
+        // 4. رسم الجسم (الجزء السفلي)
+        ctx.beginPath();
+        ctx.moveTo(-100, 0); // البداية من الخلف
+        // منحنى الظهر
+        ctx.bezierCurveTo(-80, -60, 20, -60, 40, 0); 
+        // منحنى البطن (غاطس في الماء شوية)
+        ctx.bezierCurveTo(30, 30, -90, 30, -100, 0); 
+        ctx.closePath();
+        ctx.fillStyle = 'white';
+        ctx.fill();
+        ctx.strokeStyle = '#d0d0d0'; // خط تحديد خفيف جداً
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 5. رسم الرقبة (المنحنى الطويل)
+        ctx.beginPath();
+        ctx.moveTo(35, -10); // من الظهر
+        // منحنى الرقبة S-shape
+        // نستخدم time باش نحركو الرقبة شوية
+        const neckMove = Math.sin(time) * 10;
+        ctx.bezierCurveTo(60 + neckMove, -100, 10 + neckMove, -120, 30, -150); 
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 15; // رقبة خشيـنة
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // 6. رسم الرأس والمنقار
+        const headX = 30;
+        const headY = -150;
+        
+        // الرأس (دائرة بيضاء صغيرة)
+        ctx.beginPath();
+        ctx.arc(headX, headY, 15, 0, Math.PI * 2);
+        ctx.fillStyle = 'white';
+        ctx.fill();
+
+        // العين (نقطة سوداء)
+        ctx.beginPath();
+        ctx.arc(headX + 5, headY - 3, 3, 0, Math.PI * 2);
+        ctx.fillStyle = 'black';
+        ctx.fill();
+
+        // المنقار (مثلث برتقالي)
+        ctx.beginPath();
+        ctx.moveTo(headX + 12, headY); // من طرف الرأس
+        ctx.lineTo(headX + 40, headY + 5); // رأس المنقار
+        ctx.lineTo(headX + 12, headY + 10); // أسفل المنقار
+        ctx.closePath();
+        ctx.fillStyle = '#FF9800'; // برتقالي
+        ctx.fill();
+
+        // 7. رسم الجناح (شكل مبسط فوق الجسم)
+        ctx.beginPath();
+        ctx.moveTo(-60, -20);
+        ctx.bezierCurveTo(-40, -50, 10, -50, 20, -20);
+        ctx.bezierCurveTo(10, 0, -50, 0, -60, -20);
+        ctx.fillStyle = '#f8f8f8'; // أبيض مائل للرمادي قليلًا
+        ctx.fill();
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.stroke();
+
+        // 8. رسم تموجات الماء تحت البجعة
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+            const rippleRadius = 110 + i * 20 + Math.sin(time * 3 + i) * 10;
+            ctx.ellipse(0, 25, rippleRadius, 15 + i*5, 0, 0, Math.PI * 2);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; // تموجات بيضاء شفافة
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // تحديث الوقت للحركة
+        time += 0.05;
+
+        // طلب الفريم القادم
+        requestAnimationFrame(drawSwan);
+    }
+
+    // تشغيل الأنيمايشن
+    drawSwan();
+
+    // إعادة ضبط الحجم عند تغيير حجم النافذة
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+</script>
+
+</body>
+</html>

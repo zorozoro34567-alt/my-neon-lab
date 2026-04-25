@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<body style="background: black; margin: 0; overflow: hidden;">
+  <canvas id="flowerCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('flowerCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let n = 0;
+    let d = 0;
+    let k = 6; // عدد البتلات (تقدر تبدلو لـ 4 أو 5 وتشوف الفرق)
+
+    function drawFlower() {
+      // تأثير التلاشي باش تبان الوردة تترسم وتتحرك
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      
+      ctx.beginPath();
+      // لون نيون وردي مع توهج
+      ctx.strokeStyle = `hsl(${n % 360}, 100%, 70%)`;
+      ctx.lineWidth = 2;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = ctx.strokeStyle;
+
+      // معادلة الوردة القطبية: r = cos(k * theta)
+      for (let i = 0; i < 360; i++) {
+        let angle = i * Math.PI / 180;
+        let r = 200 * Math.sin(k * angle + n / 50); // الحجم والحركة
+        let x = r * Math.cos(angle);
+        let y = r * Math.sin(angle);
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      ctx.stroke();
+      ctx.restore();
+      
+      n += 2; // سرعة دوران وتغير الألوان
+      requestAnimationFrame(drawFlower);
+    }
+
+    drawFlower();
+
+    // تحديث الحجم إذا دار الهاتف
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

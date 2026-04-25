@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<body style="background: black; margin: 0; overflow: hidden;">
+  <canvas id="vortex"></canvas>
+  <script>
+    const canvas = document.getElementById('vortex');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const particleCount = 100;
+
+    // إنشاء الجزيئات
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        angle: Math.random() * Math.PI * 2,
+        radius: Math.random() * 200 + 50,
+        speed: Math.random() * 0.02 + 0.01,
+        size: Math.random() * 3 + 1,
+        color: `hsl(${Math.random() * 360}, 100%, 70%)`
+      });
+    }
+
+    function animate() {
+      // تأثير التلاشي باش تبان الحركة كأنها ضوء يتبع
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        p.angle += p.speed;
+        
+        // حساب الإحداثيات بناءً على الزاوية ونصف القطر (Polar to Cartesian)
+        let x = canvas.width / 2 + Math.cos(p.angle) * p.radius;
+        let y = canvas.height / 2 + Math.sin(p.angle) * p.radius;
+
+        // رسم الجزيء مع توهج نيون
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+
+        // ربط الجزيئات بخطوط خفيفة باش تبان "شبكة"
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, canvas.height / 2);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
